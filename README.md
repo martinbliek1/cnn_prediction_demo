@@ -24,13 +24,17 @@ pip install -r requirements.txt
 
 The example structures are listed in `data/structure_lists/kr/sample.json` (the same list is in `xe/`) and available in `data/cif/sample/raw/`. They are public structures of the CoRE MOF 2024 SI release that are in both the Kr and the Xe datasets from our paper. This demo will use Kr for its example, but everything runs on Xe similarly. On a laptop CPU (4 threads) it takes about 20 minutes in total: 10 for generating the grids, 10 for training.
 
-**1. Energy grids** Compute the 25 x 25 x 25 Kr energy grid of each structure, with 4 parallel workers.
+**1. Energy grids** 
+
+Compute the 25 x 25 x 25 Kr energy grid of each structure, with 4 parallel workers.
 
 ```
 python src/generate_voxel/generate_voxels.py --gas kr --grid_size 25 --cif_dir data/cif/sample/raw --json sample.json --n_jobs 4
 ```
 
-**2. Training** Split the 200 structures into 5 folds, train each fold for 50 epochs, then summarize their results. The command returns when training is done.
+**2. Training** 
+
+Split the 200 structures into 5 folds, train each fold for 50 epochs, then summarize their results. The command returns when training is done.
 
 ```
 python src/experiment/prepare_experiment.py --architecture base --gas kr --grid_size 25 --json sample.json --lr 0.001 --dropout 0.4 --batch_size 16 --epochs 50 --n_folds 5 --run
@@ -42,13 +46,17 @@ Training stops if the terminal is closed. To keep it running in the background, 
 nohup python src/experiment/prepare_experiment.py --architecture base --gas kr --grid_size 25 --json sample.json --lr 0.001 --dropout 0.4 --batch_size 16 --epochs 50 --n_folds 5 --run > run.log 2>&1 &
 ```
 
-**3. Out-of-fold predictions** Predict each structure with the model of the fold it was not trained on, and compute the metrics over all structures.
+**3. Out-of-fold predictions** 
+
+Predict each structure with the model of the fold it was not trained on, and compute the metrics over all structures.
 
 ```
 python src/predict/predict_kfold.py --experiment_dir experiments/kr/25/lr0.001_do0.4_bs16_epochs50_5kfold_base
 ```
 
-**4. Descriptor baseline** Train XGBoost with the porosity and energy descriptors, on the same folds.
+**4. Descriptor baseline** 
+
+Train XGBoost with the porosity and energy descriptors, on the same folds.
 
 ```
 python src/xgboost_baseline/train_xgboost_kfold.py --gas kr --descriptor_type poro+ene --fold_splits experiments/kr/25/lr0.001_do0.4_bs16_epochs50_5kfold_base/fold_splits.json --output_dir "experiments/{gas}/xgboost"
@@ -56,7 +64,9 @@ python src/xgboost_baseline/train_xgboost_kfold.py --gas kr --descriptor_type po
 
 XGBoost writes its out-of-fold predictions itself, in `experiments/kr/xgboost/poro+ene/prediction/`: there is no separate prediction step.
 
-**5. Expected results** Expected out-of-fold results (last digits may vary between machines):
+**5. Expected results** 
+
+Expected out-of-fold results (last digits may vary between machines):
 
 | Model | MAE (log10 D) | RMSE | R2 |
 |---|---|---|---|
