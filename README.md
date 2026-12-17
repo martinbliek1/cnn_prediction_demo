@@ -51,7 +51,7 @@ nohup python src/experiment/prepare_experiment.py --architecture base --gas kr -
 Predict each structure with the model of the fold it was not trained on, and compute the metrics over all structures.
 
 ```
-python src/predict/predict_kfold.py --experiment_dir experiments/kr/25/lr0.001_do0.4_bs16_epochs50_5kfold_base
+python src/predict/predict_kfold.py --experiment_dir experiments/kr/cnn/25/cnn-base
 ```
 
 **4. Descriptor baseline** 
@@ -59,10 +59,10 @@ python src/predict/predict_kfold.py --experiment_dir experiments/kr/25/lr0.001_d
 Train XGBoost with the porosity and energy descriptors, on the same folds.
 
 ```
-python src/xgboost_baseline/train_xgboost_kfold.py --gas kr --descriptor_type poro+ene --fold_splits experiments/kr/25/lr0.001_do0.4_bs16_epochs50_5kfold_base/fold_splits.json --output_dir "experiments/{gas}/xgboost"
+python src/xgboost_baseline/train_xgboost_kfold.py --gas kr --descriptor_type poro+ene --fold_splits experiments/kr/cnn/25/cnn-base/fold_splits.json --output_dir "experiments/{gas}/xgb"
 ```
 
-XGBoost writes its out-of-fold predictions itself, in `experiments/kr/xgboost/poro+ene/prediction/`: there is no separate prediction step.
+XGBoost writes its out-of-fold predictions itself, in `experiments/kr/xgb/xgb-p+e/prediction/`: there is no separate prediction step.
 
 **5. Expected results** 
 
@@ -77,7 +77,7 @@ Expected out-of-fold results (last digits may vary between machines):
 
 This demo holds the data of its 200 structures only. The folder `cnn_prediction` of the Zenodo deposit (https://doi.org/10.5281/zenodo.21539125) holds the full data, including filtered final datasets lists, excluded structures lists, diffusion coefficients before and after filtering, and all trained models mentioned in the publication; and associated code.
 
-It also holds the data and code for each of the other parts of the work:
+The deposit also holds the data and code for each of the other parts of the work:
 - `md_simulation/`: the MD workflow that produced the new database of Kr and Xe self-diffusion coefficients (LAMMPS input generation, mean squared displacement analysis), with example simulation results;
 - `energy_barriers/`: the energy barriers and adsorption enthalpies computed with FaEB;
 - `xgb_prediction/`: the descriptor datasets and XGBoost models.
@@ -86,12 +86,12 @@ It also holds the data and code for each of the other parts of the work:
 
 | File | Content |
 |---|---|
-| `experiments/<gas>/<grid>/<run>/kfold_results.json` | mean +/- std over the folds, train and validation, at each fold's best epoch |
-| `experiments/<gas>/<grid>/<run>/prediction/metrics_oof.json` | out-of-fold metrics over all structures (the paper's numbers) |
-| `experiments/<gas>/<grid>/<run>/prediction/predictions_oof.csv` | one row per structure: true and predicted log10 D, fold |
-| `experiments/<gas>/xgboost/<set>/prediction/` | the same two files for the XGBoost baseline |
+| `experiments/<gas>/cnn/<grid>/<model>/kfold_results.json` | mean +/- std over the folds, train and validation, at each fold's best epoch |
+| `experiments/<gas>/cnn/<grid>/<model>/prediction/metrics_oof.json` | out-of-fold metrics over all structures (the paper's numbers) |
+| `experiments/<gas>/cnn/<grid>/<model>/prediction/predictions_oof.csv` | one row per structure: true and predicted log10 D, fold |
+| `experiments/<gas>/xgb/<model>/prediction/` | the same two files for the XGBoost baseline |
 
-`<run>` is named after the settings, e.g. `lr0.001_do0.4_bs16_epochs50_5kfold_base`.
+`<model>` is the model's name in the paper: `cnn-base` for `--architecture base`, `xgb-p+e` for XGBoost with `--descriptor_type poro+ene`. The settings of a run are in its `experiment_config.json`.
 
 ## Licence
 

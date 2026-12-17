@@ -31,7 +31,7 @@ project_root = current_script_path.parent.parent.parent
 sys.path.append(str(project_root / "src"))
 
 from descriptor_sets import DESCRIPTOR_SETS, descriptor_csv_path
-from model.registry import ARCHITECTURE_INFO, get_architecture_info
+from model.registry import ARCHITECTURE_INFO, get_architecture_info, run_name
 
 # --------------------------------------------------------------------------------------
 # Arguments
@@ -192,14 +192,10 @@ log(f"Project Root detected: {project_root}")
 # Experiment Paths
 # --------------------------------------------------------------------------------------
 
-exp_name = (
-    f"lr{args.lr}_do{args.dropout}_bs{args.batch_size}_epochs{args.epochs}"
-    f"_{args.n_folds}kfold_{arch_info.name_abbrev}"
+exp_name = run_name(args.architecture, args.descriptor_type, args.injection_point)
+exp_dir = (
+    project_root / "experiments" / args.gas / "cnn" / str(args.grid_size) / exp_name
 )
-if arch_info.needs_descriptors:
-    exp_name += f"_{args.descriptor_type}-{args.injection_point}"
-
-exp_dir = project_root / "experiments" / args.gas / str(args.grid_size) / exp_name
 
 voxel_dir = project_root / "data" / "voxel" / args.gas / str(args.grid_size) / "raw"
 names_json_path = project_root / "data" / "structure_lists" / args.gas / args.json

@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 
 DESCRIPTOR_SETS = {"poro": "porosity", "ene": "energy", "poro+ene": "porosity+energy"}
+# Tokens of the run folder names, the model names of the paper (cnn-p+e, xgb-p)
+SHORT_NAMES = {"poro": "p", "ene": "e", "poro+ene": "p+e"}
 
 
 def descriptor_csv_path(data_dir: str | Path, descriptor_type: str, gas: str) -> str:

@@ -9,10 +9,10 @@ Hyperparameters come from xgboost_hyperparameters.json next to this script (not
 re-searched).
 
 Usage: python src/xgboost_baseline/train_xgboost_kfold.py --gas kr xe \
-           --fold_splits experiments/{gas}/55/<run>/fold_splits.json
+           --fold_splits experiments/{gas}/cnn/55/cnn-base/fold_splits.json
 
-Output per gas and descriptor set, <output_dir>/<set>/ (default
-experiments/<gas>/xgboost/<set>/):
+Output per gas and descriptor set, <output_dir>/xgb-<set>/ (default
+experiments/<gas>/xgb/xgb-<set>/, e.g. xgb-p+e):
   experiment_config.json        inputs, hyperparameters, fold source, versions
   fold_<N>/model.json           fitted model of fold N
   prediction/predictions_oof.csv  structure_name, real_logD, pred_logD, source_fold
@@ -34,12 +34,16 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
-from descriptor_sets import DESCRIPTOR_SETS, descriptor_csv_path  # noqa: E402
+from descriptor_sets import (  # noqa: E402
+    DESCRIPTOR_SETS,
+    SHORT_NAMES,
+    descriptor_csv_path,
+)
 from my_utils import load_target_log10  # noqa: E402
 
 DATA_DIR = PROJECT_ROOT / "data"
 HYPERPARAMETERS_JSON = Path(__file__).resolve().parent / "xgboost_hyperparameters.json"
-DEFAULT_OUTPUT = "experiments/{gas}/xgboost"
+DEFAULT_OUTPUT = "experiments/{gas}/xgb"
 RANDOM_STATE = 123  # the seed of the hyperparameter search
 
 
@@ -61,13 +65,13 @@ def parse_args() -> argparse.Namespace:
         "--fold_splits",
         required=True,
         help="fold_splits.json of a CNN run to reuse, relative to the repo root; {gas} "
-        "is filled in, e.g. experiments/{gas}/55/<run>/fold_splits.json",
+        "is filled in, e.g. experiments/{gas}/cnn/55/cnn-base/fold_splits.json",
     )
     parser.add_argument(
         "--output_dir",
         default=DEFAULT_OUTPUT,
         help="Output folder, relative to the repo root, one subfolder per descriptor "
-        f"set; {{gas}} is filled in. Default: {DEFAULT_OUTPUT}",
+        f"set (xgb-<set>); {{gas}} is filled in. Default: {DEFAULT_OUTPUT}",
     )
     parser.add_argument(
         "--n_jobs", type=int, default=-1, help="XGBoost threads (default: all cores)"
@@ -107,7 +111,11 @@ def metrics(y_true: pd.Series, y_pred: pd.Series) -> dict[str, float]:
 
 def run(gas: str, descriptor_type: str, args: argparse.Namespace) -> None:
     """Trains one model per fold and writes the out-of-fold predictions."""
-    out_dir = PROJECT_ROOT / args.output_dir.format(gas=gas) / descriptor_type
+    out_dir = (
+        PROJECT_ROOT
+        / args.output_dir.format(gas=gas)
+        / f"xgb-{SHORT_NAMES[descriptor_type]}"
+    )
     if out_dir.exists() and not args.overwrite:
         sys.exit(f"ERROR: {out_dir} exists; move it away or pass --overwrite")
 
