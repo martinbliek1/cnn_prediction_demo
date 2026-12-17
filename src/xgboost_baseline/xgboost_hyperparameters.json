@@ -1,0 +1,50 @@
+{
+    "_source": "Random search (30,000 draws, 5 random 80/20 splits, MSE) on the structure lists before curation. Float noise rounded (e.g. 0.7999999999999999 -> 0.8); alpha/lambda renamed to their XGBRegressor names reg_alpha/reg_lambda. Not re-searched on the curated lists.",
+    "_borrowed": {
+        "ene": "poro+ene"
+    },
+    "kr": {
+        "poro": {
+            "n_estimators": 1500,
+            "max_depth": 4,
+            "learning_rate": 0.06,
+            "subsample": 0.9,
+            "colsample_bytree": 1.0,
+            "colsample_bylevel": 0.75,
+            "reg_alpha": 0.0,
+            "reg_lambda": 1.5
+        },
+        "poro+ene": {
+            "n_estimators": 1500,
+            "max_depth": 4,
+            "learning_rate": 0.04,
+            "subsample": 0.75,
+            "colsample_bytree": 0.8,
+            "colsample_bylevel": 0.8,
+            "reg_alpha": 0.2,
+            "reg_lambda": 2.0
+        }
+    },
+    "xe": {
+        "poro": {
+            "n_estimators": 1500,
+            "max_depth": 4,
+            "learning_rate": 0.02,
+            "subsample": 0.75,
+            "colsample_bytree": 0.9,
+            "colsample_bylevel": 0.8,
+            "reg_alpha": 3.6,
+            "reg_lambda": 2.0
+        },
+        "poro+ene": {
+            "n_estimators": 1500,
+            "max_depth": 4,
+            "learning_rate": 0.02,
+            "subsample": 0.7,
+            "colsample_bytree": 0.9,
+            "colsample_bylevel": 0.7,
+            "reg_alpha": 0.2,
+            "reg_lambda": 2.0
+        }
+    }
+}

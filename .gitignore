@@ -1,0 +1,27 @@
+# Whitelist: everything is ignored, then the published files are re-included.
+# Generated grids and runs (data/voxel/, experiments/) stay untracked.
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/requirements.txt
+!/ruff.toml
+!/src/
+
+# The demo data; the full data of the paper is on Zenodo.
+!/data/
+/data/*
+!/data/cif/
+/data/cif/*
+!/data/cif/sample/
+!/data/dcoeff/
+!/data/descriptors/
+!/data/structure_lists/
+/data/structure_lists/*
+!/data/structure_lists/kr/
+!/data/structure_lists/xe/
+
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.ruff_cache/

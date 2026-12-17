@@ -1,0 +1,22 @@
+# Python 3.10. Versions of the environment the pipeline was run and tested in.
+# Training ran on GPU with the same torch version.
+# For GPU training, install torch and torchvision from the PyTorch index matching your CUDA version.
+
+# Training, prediction, results
+torch==2.8.0
+torchvision==0.23.0
+torchmetrics==1.8.2
+lightning==2.5.5
+numpy==1.26.4
+pandas==2.0.1
+scikit-learn==1.2.2
+scipy==1.15.3
+matplotlib==3.10.7
+tqdm==4.67.1
+
+# Descriptor-only baseline (src/xgboost_baseline/); the newest version available for Python 3.10
+xgboost==3.2.0
+
+# Voxel generation (src/generate_voxel/moxel/)
+pymatgen==2025.10.7
+jsonargparse==4.41.0

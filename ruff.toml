@@ -1,0 +1,7 @@
+line-length = 88
+target-version = "py310"
+extend-exclude = ["src/generate_voxel/moxel"]
+
+[lint]
+select = ["E", "F", "W", "I"]   # pycodestyle errors/warnings, pyflakes, import sorting
+ignore = ["E402"]               # imports after sys.path on purpose
