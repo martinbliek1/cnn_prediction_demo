@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Aggregates the folds' fold_results.json into kfold_results.json and a plot."""
+"""Aggregates the folds' fold_results.json into kfold_results.json."""
 
 import argparse
 import json
@@ -8,10 +8,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import matplotlib
-
-matplotlib.use("Agg")  # only saves files; works without a display
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 
 # --------------------------------------------------------------------------------------
@@ -94,79 +90,10 @@ def aggregate_primary_epoch(folds_data: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------------------
-# Plotting
-# --------------------------------------------------------------------------------------
-def generate_plots(kfold_dir: Path, folds_data: list[dict[str, Any]]) -> None:
-    """Plots each fold's metrics at the primary best epoch, mean as a dashed line."""
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle(
-        f"{kfold_dir.name}\nK-Fold Consistency Analysis (Primary Epoch)",
-        fontsize=14,
-        fontweight="bold",
-    )
-
-    folds = [f.get("fold_number") for f in folds_data]
-
-    plots = [
-        ("R2", axes[0, 0], "R²"),
-        ("MAE", axes[0, 1], "MAE"),
-        ("MSE", axes[1, 0], "MSE"),
-        ("RMSE", axes[1, 1], "RMSE"),
-    ]
-
-    for metric, ax, label in plots:
-        val_key = f"{metric}_val"
-        train_key = f"{metric}_train"
-
-        val_vals = [
-            f.get("evaluation_primary_epoch", {}).get(val_key, np.nan)
-            for f in folds_data
-        ]
-        trn_vals = [
-            f.get("evaluation_primary_epoch", {}).get(train_key, np.nan)
-            for f in folds_data
-        ]
-
-        if all(np.isnan(val_vals)) and all(np.isnan(trn_vals)):
-            ax.axis("off")
-            continue
-
-        ax.scatter(folds, val_vals, s=80, color="steelblue", label="Val", zorder=3)
-        ax.scatter(folds, trn_vals, s=80, color="green", label="Train", zorder=3)
-
-        ax.axhline(
-            np.nanmean(val_vals),
-            color="steelblue",
-            linestyle="--",
-            linewidth=1.5,
-            alpha=0.8,
-        )
-        ax.axhline(
-            np.nanmean(trn_vals),
-            color="green",
-            linestyle="--",
-            linewidth=1.5,
-            alpha=0.8,
-        )
-
-        ax.set_title(f"{label} across folds", fontweight="bold")
-        ax.set_xlabel("Fold")
-        ax.set_ylabel(label)
-        ax.set_xticks(folds)
-        ax.legend()
-        ax.grid(True, alpha=0.3, axis="y")
-
-    plt.tight_layout()
-    plot_path = kfold_dir / "kfold_results_plots.png"
-    plt.savefig(plot_path, dpi=300, bbox_inches="tight")
-    plt.close()
-
-
-# --------------------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------------------
 def process_kfold_directory(kfold_dir: Path, overwrite: bool) -> None:
-    """Aggregates one experiment folder and writes kfold_results.json and the plot."""
+    """Aggregates one experiment folder and writes kfold_results.json."""
     out_path = kfold_dir / OUTPUT_FILENAME
 
     if out_path.exists() and not overwrite:
@@ -200,7 +127,6 @@ def process_kfold_directory(kfold_dir: Path, overwrite: bool) -> None:
     with out_path.open("w") as f:
         json.dump(kfold_results, f, indent=2)
 
-    generate_plots(kfold_dir, folds_data)
     print(f"  result  {out_path}")
 
 
