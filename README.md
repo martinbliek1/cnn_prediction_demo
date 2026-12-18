@@ -4,9 +4,11 @@ This repository is a demonstration of the publication "3D Convolutional Neural N
 
 The article proposes a new database of diffusion coefficients, along with the MD method used to generate them and a workflow to predict the self-diffusion coefficients of krypton and xenon in MOFs, from a grid of the guest-framework potential energy surface (PES), and using a 3D convolutional neural network (CNN).
 
-This demo only illustrates the workflow, and runs its steps on 200 public structures from CoRE MOF 2024: grid generation from the CIF files, CNN training, out-of-fold prediction. We also included the training of the descriptor-based model XGBoost to compare with. The data and code of the whole paper are on Zenodo (see [Data and code of the paper](#data-and-code-of-the-paper-zenodo)).
-
+This demo only illustrates the workflow for the CNN training, and runs its steps on 200 public structures from CoRE MOF 2024: grid generation from the CIF files, CNN training, out-of-fold prediction. We also included the training of the descriptor-based model XGBoost to compare with. 
 If you use this code, please cite the publication above.
+
+
+The data and code of the whole paper (including the MD simulations and the energy barriers) are on Zenodo (see [Data and code of the paper](#data-and-code-of-the-paper-zenodo)).
 
 ## Installation
 
