@@ -75,6 +75,22 @@ Expected out-of-fold results (last digits may vary between machines):
 | CNN (`base`, grid 25) | 0.21 | 0.32 | 0.41 |
 | XGBoost (`poro+ene`) | 0.19 | 0.26 | 0.61 |
 
+**Bonus: single structure prediction**
+
+In addition to the scripts used in our work, we include a prediction script for a single structure, e.g. for predicting for Kr using the CNN-base model trained on grids of size 25x25x25:
+
+```
+python src/predict/predict_structure.py --experiment_dir experiments/kr/cnn/25/cnn-base --name "<name>"
+```
+
+To use it, you must first generate a grid using `generate_voxels.py`, which needs four arguments:
+- `--gas`: the gas for which to calculate the PES,
+- `--grid_size`: the size of the grid to use,
+- `--cif_dir`: the directory containing the structure CIF file,
+- `--json`: the json filename listing the structure to voxelize (with format `{"names": ["<name>"]}`), which must be placed in `data/structure_lists/<gas>/`.
+
+(When referring to structure names, we mean their coreid e.g. MOF-5 -> "1999[Zn][pcu]3[ASR]1", but you can use any name as long as it is consistent with the CIF file.)
+
 ## Data and code of the paper (Zenodo)
 
 This demo holds the data of its 200 structures only. The folder `cnn_prediction` of the Zenodo deposit (https://doi.org/10.5281/zenodo.21539125) holds the full data, including filtered final datasets lists, excluded structures lists, diffusion coefficients before and after filtering, and all trained models mentioned in the publication; and associated code.
